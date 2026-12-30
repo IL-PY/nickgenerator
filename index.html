@@ -16,36 +16,62 @@
     <symbol id="shuffle" viewBox="0 0 24 24"><path d="M2 6h3c6 0 7 12 13 12h4m-3-3 3 3-3 3M2 18h3q2 0 4-3m6-8q1-1 3-1h4m-3-3 3 3-3 3"/></symbol>
   </svg>
   <header><div class="brand"><span>✦</span>Nick<b>Lab</b></div>
-    <button id="saved" aria-pressed="false"><svg><use href="#heart"/></svg>Избранное <span id="count">0</span></button>
+    <nav><button id="historyBtn" aria-label="История"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2"/></svg><span>История</span></button>
+    <button id="saved" aria-label="Избранное"><svg><use href="#heart"/></svg><span>Избранное</span> <span id="count">0</span></button></nav>
   </header>
   <main>
     <section class="hero">
-      <div><h1>Генератор <em>ников</em></h1><p>Выбери стиль и найди своё новое имя.</p></div>
+      <div><h1>Генератор <em>ников</em></h1><p>Выбери стиль. Нажми на ник, чтобы его изменить.</p></div>
       <img src="ghost.svg" alt="">
     </section>
     <div class="panels">
       <form class="card" id="options">
-        <h2>Настройки</h2>
+        <div class="line"><h2>Настройки</h2><button id="defaults" type="button">Сбросить</button></div>
         <fieldset><legend>Стиль</legend><div class="styles">
-          <label><input type="radio" name="style" value="game" checked>Игровой</label>
+          <label class="invented"><input type="radio" name="style" value="invented" checked>✦ Авторский</label>
+          <label><input type="radio" name="style" value="game">Игровой</label>
           <label><input type="radio" name="style" value="fantasy">Фэнтези</label>
           <label><input type="radio" name="style" value="soft">Милый</label>
           <label><input type="radio" name="style" value="cyber">Кибер</label>
         </div></fieldset>
-        <label class="line" for="size">Длина ника <output id="lengthValue" for="size">8</output></label>
-        <input type="range" id="size" min="4" max="16" value="8">
-        <label class="line">Цифры<input type="checkbox" id="digits" role="switch"></label>
-        <label class="line">Подчёркивание<input type="checkbox" id="underscore" role="switch"></label>
+        <label class="line" for="size">Длина основы <output id="lengthValue" for="size">6</output></label>
+        <input type="range" id="size" min="4" max="16" value="6">
+        <label class="line"><span id="digitLabel">Замена букв (i → 1, o → 0)</span><input type="checkbox" id="digits" role="switch" checked></label>
+        <button type="button" id="advanced"><svg viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>Тонкая настройка <span>›</span></button>
         <button class="primary"><svg><use href="#shuffle"/></svg>Сгенерировать</button>
       </form>
       <section class="card results">
         <div class="line"><h2 id="heading">Твои ники</h2><button id="copyAll"><svg><use href="#copy"/></svg>Копировать все</button></div>
-        <ul id="list"></ul>
+        <div id="summary"></div><ul id="list"></ul>
       </section>
     </div>
   </main>
   <footer>NickLab <span>✦</span> IL-PY</footer>
   <div role="status" id="toast"></div>
-  <template id="row"><li><strong></strong><button class="like"><svg><use href="#heart"/></svg></button><button class="copy"><svg><use href="#copy"/></svg></button></li></template>
+  <template id="row"><li><button class="edit"><strong></strong></button><button class="like"><svg><use href="#heart"/></svg></button><button class="copy"><svg><use href="#copy"/></svg></button></li></template>
+  <dialog id="settings" aria-labelledby="settingsTitle">
+    <div class="line"><h2 id="settingsTitle">Тонкая настройка</h2><button class="close" aria-label="Закрыть">×</button></div>
+    <form id="custom">
+      <div class="preview"><small>Пример написания</small><strong id="sample"></strong></div>
+      <div class="fields"><label>Начало<input id="prefix" maxlength="8" placeholder="IL_"></label><label>Конец<input id="suffix" maxlength="8" placeholder=".py"></label></div>
+      <small>Добавляются к основе и не входят в её длину.</small>
+      <label>Регистр основы<select id="casing"><option value="auto">Как в стиле</option><option value="lower">строчные</option><option value="upper">ПРОПИСНЫЕ</option><option value="title">С заглавной</option></select></label>
+      <div class="fields"><label>Разделитель<select id="separator"><option value="">Нет</option><option>_</option><option>.</option><option>-</option></select></label>
+      <label>Ников за раз<select id="amount"><option>3</option><option selected>6</option><option value="12">До 12</option></select></label></div>
+      <button class="primary">Применить</button>
+    </form>
+  </dialog>
+  <dialog id="library" aria-labelledby="libraryTitle">
+    <div class="line"><h2 id="libraryTitle"></h2><button class="close" aria-label="Закрыть">×</button></div>
+    <div class="line"><button id="copyLibrary">Копировать все</button><button id="clear">Очистить историю</button></div>
+    <ul id="collection"></ul>
+  </dialog>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <div class="line"><h2 id="editorTitle">Редактор ника</h2><button class="close" aria-label="Закрыть">×</button></div>
+    <input id="nickname" maxlength="40" aria-label="Ник" spellcheck="false" autocomplete="off">
+    <div class="variants"><button id="lower">abc</button><button id="title">Abc</button><button id="upper">ABC</button><button id="swap">i ⇄ 1</button></div>
+    <button id="keep"><svg><use href="#heart"/></svg><span></span></button>
+    <button id="copyOne" class="primary">Скопировать</button>
+  </dialog>
 </body>
 </html>
